@@ -4,29 +4,50 @@
 
 # Codepact
 
-Codepact is an early-stage open-source toolkit for managing error-code
-allocations in Stellar Soroban smart-contract workspaces. It helps developers
-find repeated codes and review the numeric interface that clients rely on.
+Codepact keeps the numeric error interface of a Stellar Soroban workspace
+honest. A contract returns a number, a client matches on that number, and a
+collision or a silent renumbering breaks the client without breaking the build.
+
+The toolkit makes that interface explicit, checks it in CI, and gives a
+maintainer a way to adopt the checks without a red build on day one.
+
+## Why error codes need their own tool
+
+Rust catches duplicate discriminants with E0081, but only after the crate
+compiles. It cannot catch two different contracts choosing the same code, and it
+cannot tell you that inserting a variant renumbered every code below it. Those
+are allocation and review problems, not type errors.
+
+Soroban raises the stakes. Error codes cross the contract boundary, so a change
+that looks local is visible to every integrator. A workspace with several
+contracts needs a written allocation and a check that enforces it.
 
 ## Projects
 
-| Repository | Purpose |
+| Repository | What it does today |
 | --- | --- |
-| [codepact-core](https://github.com/codepacct/codepact-core) | A Node.js analyzer and CLI that scans supported `#[contracterror]` enums and reports error-code findings. |
-| [codepact-action](https://github.com/codepacct/codepact-action) | A GitHub Action that runs the analyzer and reports findings in CI. |
-| [codepact-conventions](https://github.com/codepacct/codepact-conventions) | A draft allocation specification, JSON Schema, and configuration validator. |
+| [codepact-core](https://github.com/codepacct/codepact-core) | Node.js analyzer and CLI. Finds duplicate discriminants, cross-contract collisions, range violations and implicit codes. Supports `--json`, `--config`, reviewed baselines, and a `--version` flag. |
+| [codepact-action](https://github.com/codepacct/codepact-action) | GitHub Action that annotates findings on the diff, writes a Markdown registry, and accepts a committed baseline so existing findings do not block adoption. |
+| [codepact-conventions](https://github.com/codepacct/codepact-conventions) | The seven-rule allocation specification, a JSON Schema, and a validator with `--init`, `--json` and `--strict`. Generates a starter allocation from the enums already in a workspace. |
 
-The projects are related: Core analyzes code, the Action runs a vendored copy
-in CI, and Conventions describes allocations that Core can enforce. See each
-repository's README for setup, current capabilities, and known limitations.
+## How they fit together
 
-## Status and roadmap
+1. **Allocate.** Write down which contract owns which block of codes, using the
+   convention and the `--init` generator.
+2. **Check.** Run `codepact-core` locally or `codepact-action` in CI. Findings
+   carry the rule id, the file and the line.
+3. **Adopt.** Record existing findings in a baseline. New findings fail; old
+   ones stay visible until they are fixed.
 
-The tools use lexical analysis rather than a full Rust compiler frontend. A
-clean report does not establish that a contract is secure or that every Rust
-expression was analyzed. Review the documented limitations before making the
-checks mandatory. The Core CLI supports reviewed baselines for incremental adoption; the Action
-does not yet support them. See [Action baseline support](https://github.com/codepacct/codepact-action/issues/10).
+## Status
+
+The analyzer is lexical rather than a full Rust front end. That is what lets it
+run without a toolchain and on files that do not compile. It also means
+unsupported syntax can be missed, so a clean report is not a security audit.
+
+Version `0.2.0` is usable today. Tests run on Node 20 and 22 on Linux, Windows
+and macOS. The open issues are the roadmap, and each one states its scope,
+acceptance criteria and verification command.
 
 ## Contributing
 
@@ -35,6 +56,7 @@ Contributions are welcome. Browse the open issues in
 [Action](https://github.com/codepacct/codepact-action/issues), or
 [Conventions](https://github.com/codepacct/codepact-conventions/issues), and
 read that repository's contribution and security policies before starting.
-Please use the private reporting guidance for suspected security issues.
+Suspected security issues should follow the private reporting guidance.
 
-Each repository describes its declared MIT license and contribution workflow.
+Every repository uses the MIT license and lands changes through pull requests,
+including the maintainer's own.
