@@ -58,8 +58,10 @@ Contributions are welcome. Browse the open issues in
 read that repository's contribution and security policies before starting.
 Suspected security issues should follow the private reporting guidance.
 
-Issues labelled `wave` are scoped for Stellar Wave contributors and state their
-files, acceptance criteria and verification command.
+We are exploring what is possible on Stellar and are happy to share the
+journey. The repositories are open to contributions: fixes, tests,
+documentation and ideas are all welcome. Every contribution is reviewed with
+care, and we appreciate the time and thought behind it.
 
 Every repository uses the MIT license and lands changes through pull requests,
 including the maintainer's own.
